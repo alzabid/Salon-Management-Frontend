@@ -32,6 +32,7 @@ const Navbar = async () => {
       // If token is invalid, user remains null (logged out)
     }
   }
+  console.log(user?.role);
 
   // Pass the user data (or null) to the client component
   return <NavbarClient user={user} />;
