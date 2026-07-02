@@ -6,7 +6,7 @@ import { revalidateTag } from "next/cache";
 export const approveApplication = async (applicationId: string) => {
   try {
     const res = await serverFetch.patch(
-      `/become-salon-owner/applications/${applicationId}/approve`
+      `/become-salon-owner/applications/${applicationId}/approve`,
     );
 
     const result = await res.json();
