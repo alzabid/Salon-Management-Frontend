@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
+
 import { serverFetch } from "@/lib/server-fetch";
 import type { ApiResponse } from "@/lib/api-types";
 import type { AssistantAction, AssistantTurn } from "@/lib/assistant-types";
@@ -14,8 +16,9 @@ import {
  * text of the customer's message, so a transcript reopened on another device
  * reads the way it did when it was tapped.
  *
- * No cache and no `revalidateTag`: nothing this phase writes is rendered by a
- * cached server component. Phase 4 books, and that one will need both.
+ * No cache. Two taps write something a cached server component renders — a
+ * cancellation and a review — so those revalidate the same tags
+ * `cancelAppointment` and `createReview` do. Every other tap is read-only.
  */
 export const sendAssistantAction = async (
   conversationId: string,
@@ -37,6 +40,17 @@ export const sendAssistantAction = async (
     >;
 
     if (!result.success || !result.data) return result;
+
+    if (action.type === "cancel_confirm") {
+      revalidateTag("appointments", "seconds");
+      revalidateTag("my-appointments", "seconds");
+      revalidateTag("dashboard-stats", "seconds");
+      revalidateTag("earnings", "seconds");
+      revalidateTag("slots", "max");
+    } else if (action.type === "rate_booking") {
+      revalidateTag("salons", "seconds");
+      revalidateTag("my-appointments", "seconds");
+    }
 
     return {
       ...result,
