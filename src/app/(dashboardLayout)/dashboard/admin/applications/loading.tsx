@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function OwnerRequestLoading() {
+export default function ApplicationsLoading() {
   return (
     <div className="p-4 md:p-6 space-y-8">
       <div className="space-y-2">
